@@ -15,7 +15,7 @@ require_once __DIR__ . '/../vendor/autoload.php';
 $campaign_id = intval($_GET['id'] ?? $_POST['campaign_id'] ?? 0);
 $campaign = null;
 
-// 1. FETCH CAMPAIGN + TEMPLATE (✅ ADDED: t.flyer_image)
+// 1. FETCH CAMPAIGN + TEMPLATE ( ADDED: t.flyer_image)
 if ($campaign_id > 0) {
     $stmt = $db->prepare("SELECT c.*, t.subject, t.body_html, t.template_name, t.flyer_image 
                           FROM email_campaigns c 
@@ -121,7 +121,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['start_sending'])) {
     $subject_tpl = $campaign['subject'];
     $body_tpl    = $campaign['body_html'];
 
-    // ✅ PREPARE FLYER PATH (Before Loop)
+    //  PREPARE FLYER PATH (Before Loop)
     $flyer_path = null;
     $flyer_name = null;
     if (!empty($campaign['flyer_image'])) {
@@ -215,26 +215,26 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['start_sending'])) {
         $final_body    = strtr($body_tpl, $vars);
 
         $mail->clearAddresses();
-        $mail->clearAttachments(); // ✅ CRITICAL: Clear previous attachments to prevent duplicate files
+        $mail->clearAttachments(); //  CRITICAL: Clear previous attachments to prevent duplicate files
         
         $mail->addAddress($r['email']);
         $mail->Subject = $final_subject;
 
-        // ✅ SMART FLYER HANDLING
+        // smart flyer handling
         if ($flyer_path && file_exists($flyer_path)) {
             $ext = strtolower(pathinfo($flyer_name, PATHINFO_EXTENSION));
             
             if ($ext === 'pdf') {
-                // PDF ko hamesha Attachment ke taur par bhejein
+                
                 $mail->addAttachment($flyer_path, $flyer_name);
             } else {
-                // Image ko email ke ANDAR (Inline) dikhayein
+            //    image should shown inline to the email
                 $final_body .= '<br><hr style="border: 0; border-top: 1px solid #eee; margin: 20px 0;">';
                 $final_body .= '<p style="text-align:center; margin: 0;">';
                 $final_body .= '<img src="cid:flyer_inline" alt="Campaign Flyer" style="max-width: 100%; height: auto; border-radius: 8px; box-shadow: 0 4px 6px rgba(0,0,0,0.1);">';
                 $final_body .= '</p>';
                 
-                // Inline image attach karein
+                // attact inline image
                 $mail->addEmbeddedImage($flyer_path, 'flyer_inline', $flyer_name);
             }
         }
@@ -387,7 +387,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['start_sending'])) {
                                     <?php echo $campaign['body_html']; ?>
                                 </div>
                                 
-                                <!-- ✅ FLYER PREVIEW SECTION -->
+                                <!--  FLYER PREVIEW SECTION -->
                                 <?php if (!empty($campaign['flyer_image'])): ?>
                                     <div class="mt-3 pt-3 border-top">
                                         <strong><i class="feather icon-paperclip"></i> Attached Flyer:</strong> 

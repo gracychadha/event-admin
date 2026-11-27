@@ -9,7 +9,7 @@ if (!isset($_SESSION["login_user"])) {
 
 $msg = "";
 
-// ✅ Flyer Upload Folder Path (Ensure this folder exists and is writable)
+// to upload flyer to the specific path under flyers folder under upload folder
 $upload_dir = __DIR__ . "/../uploads/flyers/";
 if (!is_dir($upload_dir)) {
     mkdir($upload_dir, 0777, true);
@@ -21,7 +21,7 @@ if (isset($_POST['save_template'])) {
     $subject = trim($_POST['subject']);
     $body_html = $_POST['body_html'];
 
-    // Handle Flyer Upload
+    // upload flyer file handle
     $flyer_image = isset($_POST['existing_flyer']) ? $_POST['existing_flyer'] : '';
     $has_file_error = false;
 
@@ -73,7 +73,7 @@ if (isset($_POST['save_template'])) {
 
 if (isset($_GET['delete_id'])) {
     $delete_id = intval($_GET['delete_id']);
-    // Fetch and delete the file from server before deleting DB row
+    // fetch and delete files from server  before deleting from the db rows
     $res = mysqli_query($db, "SELECT flyer_image FROM email_templates WHERE id = $delete_id");
     if ($row = mysqli_fetch_assoc($res)) {
         if (!empty($row['flyer_image']) && file_exists($upload_dir . $row['flyer_image'])) {
@@ -103,12 +103,14 @@ $templates_result = mysqli_query($db, "SELECT * FROM email_templates ORDER BY id
     <link rel="stylesheet" href="../assets/css/plugins/dataTables.bootstrap4.min.css">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/feather-icons/dist/feather.min.css">
     <link rel="stylesheet" href="../assets/css/style.css">
-
-    <!-- ✅ Summernote WYSIWYG Editor CSS -->
+    <!-- summernote -->
     <link href="https://cdn.jsdelivr.net/npm/summernote@0.8.18/dist/summernote-bs4.min.css" rel="stylesheet">
 
     <style>
-        .red-text { color: red; }
+        .red-text {
+            color: red;
+        }
+
         .variable-badge {
             display: inline-block;
             background: #e0f2fe;
@@ -122,11 +124,15 @@ $templates_result = mysqli_query($db, "SELECT * FROM email_templates ORDER BY id
             border: 1px solid #bae6fd;
             transition: all 0.2s;
         }
+
         .variable-badge:hover {
             background: #0369a1;
             color: white;
         }
-        .modal-lg { max-width: 900px; }
+
+        .modal-lg {
+            max-width: 900px;
+        }
     </style>
 </head>
 
@@ -195,9 +201,9 @@ $templates_result = mysqli_query($db, "SELECT * FROM email_templates ORDER BY id
                                                     <td>
                                                         <?php if (!empty($row['flyer_image'])): ?>
                                                             <?php if (strtolower(pathinfo($row['flyer_image'], PATHINFO_EXTENSION)) === 'pdf'): ?>
-                                                                <span class="badge badge-secondary">📄 PDF</span>
+                                                                <span class="badge badge-secondary"> PDF</span>
                                                             <?php else: ?>
-                                                                <span class="badge badge-info">🖼️ Image</span>
+                                                                <span class="badge badge-info"> Image</span>
                                                             <?php endif; ?>
                                                         <?php else: ?>
                                                             <span class="text-muted">-</span>
@@ -239,7 +245,7 @@ $templates_result = mysqli_query($db, "SELECT * FROM email_templates ORDER BY id
         </div>
     </section>
 
-    <!-- ✅ COMPLETE MODAL STRUCTURE -->
+    <!--  COMPLETE MODAL STRUCTURE -->
     <div class="modal fade" id="templateModal" tabindex="-1" role="dialog" aria-hidden="true">
         <div class="modal-dialog modal-lg" role="document">
             <div class="modal-content">
@@ -264,7 +270,7 @@ $templates_result = mysqli_query($db, "SELECT * FROM email_templates ORDER BY id
                             <input type="text" name="subject" id="subject" class="form-control" required>
                         </div>
 
-                        <!-- ✅ Flyer Upload Section -->
+                        <!-- Flyer Upload Section -->
                         <div class="form-group">
                             <label class="form-label">Attach Flyer (Image/PDF) <small class="text-muted">(Optional)</small></label>
                             <input type="file" name="flyer_image" id="flyer_image" class="form-control-file" accept="image/*,.pdf" onchange="previewFlyer(this)">
@@ -281,7 +287,7 @@ $templates_result = mysqli_query($db, "SELECT * FROM email_templates ORDER BY id
 
                         <div class="form-group">
                             <label class="form-label">Email Body <span class="red-text">*</span></label>
-                            <small class="text-muted d-block mb-2">💡 Tip: Use the "Picture" icon in the toolbar below to insert inline images, or use variables.</small>
+                            <small class="text-muted d-block mb-2"> Tip: Use the "Picture" icon in the toolbar below to insert inline images, or use variables.</small>
                             <textarea name="body_html" id="body_html" class="form-control summernote" rows="10" required></textarea>
 
                             <div class="mt-3 p-3 bg-light rounded border">
@@ -319,11 +325,13 @@ $templates_result = mysqli_query($db, "SELECT * FROM email_templates ORDER BY id
             $('.alert').delay(5000).slideUp(300);
 
             $('#templateTable').DataTable({
-                "order": [[0, "desc"]],
+                "order": [
+                    [0, "desc"]
+                ],
                 "pageLength": 10
             });
 
-            // ✅ Initialize Summernote Editor
+            //  Initialize Summernote Editor
             $('.summernote').summernote({
                 height: 300,
                 toolbar: [
@@ -339,21 +347,21 @@ $templates_result = mysqli_query($db, "SELECT * FROM email_templates ORDER BY id
             });
         });
 
-        // ✅ Insert variable directly into the editor at cursor position
+        //  Insert variable directly into the editor at cursor position
         function insertVar(variable) {
             $('#body_html').summernote('insertText', variable);
         }
 
-        // ✅ Preview Flyer before upload
+        //  Preview Flyer before upload
         function previewFlyer(input) {
             const container = document.getElementById('flyerPreviewContainer');
             const preview = document.getElementById('flyerPreview');
             const pdfNotice = document.getElementById('pdfNotice');
-            
+
             if (input.files && input.files[0]) {
                 const file = input.files[0];
                 container.style.display = 'block';
-                
+
                 if (file.type.startsWith('image/')) {
                     const reader = new FileReader();
                     reader.onload = function(e) {
@@ -370,7 +378,7 @@ $templates_result = mysqli_query($db, "SELECT * FROM email_templates ORDER BY id
             }
         }
 
-        // ✅ Edit Template with Flyer Handling
+        //  Edit Template with Flyer Handling
         function editTemplate(btn) {
             document.getElementById('modalTitle').innerText = 'Edit Template';
             document.getElementById('template_id').value = btn.getAttribute('data-id');
@@ -380,11 +388,11 @@ $templates_result = mysqli_query($db, "SELECT * FROM email_templates ORDER BY id
             // Handle Flyer Data
             let flyer = btn.getAttribute('data-flyer') || '';
             document.getElementById('existing_flyer').value = flyer;
-            
+
             const container = document.getElementById('flyerPreviewContainer');
             const preview = document.getElementById('flyerPreview');
             const pdfNotice = document.getElementById('pdfNotice');
-            
+
             if (flyer) {
                 container.style.display = 'block';
                 if (flyer.toLowerCase().endsWith('.pdf')) {
@@ -409,7 +417,7 @@ $templates_result = mysqli_query($db, "SELECT * FROM email_templates ORDER BY id
             $('#body_html').summernote('code', txt.value);
         }
 
-        // ✅ Reset Modal completely
+        //  Reset Modal completely
         function resetModal() {
             document.getElementById('modalTitle').innerText = 'Add New Template';
             document.getElementById('template_id').value = '0';
@@ -417,7 +425,7 @@ $templates_result = mysqli_query($db, "SELECT * FROM email_templates ORDER BY id
             document.getElementById('subject').value = '';
             document.getElementById('existing_flyer').value = '';
             document.getElementById('flyer_image').value = ''; // Clear file input
-            
+
             // Hide flyer preview
             document.getElementById('flyerPreviewContainer').style.display = 'none';
 
@@ -426,4 +434,5 @@ $templates_result = mysqli_query($db, "SELECT * FROM email_templates ORDER BY id
         }
     </script>
 </body>
+
 </html>

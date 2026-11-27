@@ -9,7 +9,7 @@ if (!isset($_SESSION["login_user"])) {
 
 $msg = "";
 
-// ---------- SAVE (CREATE) CAMPAIGN ----------
+// save to the db
 if (isset($_POST['save_campaign'])) {
     $campaign_name = mysqli_real_escape_string($db, trim($_POST['campaign_name']));
     $template_id = intval($_POST['template_id']);
@@ -24,7 +24,7 @@ if (isset($_POST['save_campaign'])) {
             <strong><i class='feather icon-x'></i> Error!</strong> Name and Template are required.
             <button type='button' class='close' data-dismiss='alert'>&times;</button></div>";
     } else {
-        // Agar koi user select nahi kiya aur manual email bhi nahi hai, toh filter use karna
+
         if (empty($selected_ids) && empty($manual_emails)) {
             $ids_json = NULL;
             // Count based on filter
@@ -34,7 +34,7 @@ if (isset($_POST['save_campaign'])) {
             if ($audience_filter === 'unpaid') $where = "WHERE payment_status != 'paid'";
             if ($audience_filter === 'all') $where = "";
 
-            $res = mysqli_query($db, "SELECT COUNT(*) as total FROM registered_users $where"); // ⚠️ Prefix check karna
+            $res = mysqli_query($db, "SELECT COUNT(*) as total FROM registered_users $where"); // Prefix check 
             if ($res) $count = mysqli_fetch_assoc($res)['total'];
         } else {
             $ids_json = !empty($selected_ids) ? json_encode(array_map('intval', $selected_ids)) : NULL;
@@ -66,13 +66,12 @@ if (isset($_POST['save_campaign'])) {
 if (isset($_GET['delete_id'])) {
     $delete_id = intval($_GET['delete_id']);
 
-    // 1. Pehle is campaign ke sare logs delete karo
+    // first delete all the logs of the campaign
     $stmt_logs = $db->prepare("DELETE FROM email_logs WHERE campaign_id = ?");
     $stmt_logs->bind_param("i", $delete_id);
     $stmt_logs->execute();
     $stmt_logs->close();
-
-    // 2. Ab campaign delete karo
+    // delete campaign
     $stmt = $db->prepare("DELETE FROM email_campaigns WHERE id = ?");
     $stmt->bind_param("i", $delete_id);
     $stmt->execute();
@@ -82,7 +81,7 @@ if (isset($_GET['delete_id'])) {
     exit();
 }
 
-// ---------- FETCH DATA ----------
+// FETCH DATA 
 $templates = mysqli_query($db, "SELECT id, template_name FROM email_templates ORDER BY template_name");
 
 $users_result = mysqli_query($db, "SELECT student_id, first_name, email, payment_status FROM registered_users ORDER BY student_id DESC");

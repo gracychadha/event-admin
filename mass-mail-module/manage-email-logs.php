@@ -10,7 +10,7 @@ if (!isset($_SESSION["login_user"])) {
 
 $msg = "";
 
-// ---------- HANDLE DELETE SINGLE LOG ----------
+// HANDLE DELETE SINGLE LOG
 if (isset($_GET['delete_id'])) {
     $delete_id = intval($_GET['delete_id']);
     $stmt = $db->prepare("DELETE FROM email_logs WHERE id = ?");
@@ -25,7 +25,7 @@ if (isset($_GET['delete_id'])) {
     exit();
 }
 
-// ---------- HANDLE CLEAR ALL LOGS FOR A CAMPAIGN ----------
+// HANDLE CLEAR ALL LOGS FOR A CAMPAIGN
 if (isset($_POST['clear_campaign_logs'])) {
     $cid = intval($_POST['campaign_id']);
     $stmt = $db->prepare("DELETE FROM email_logs WHERE campaign_id = ?");
@@ -40,14 +40,14 @@ if (isset($_POST['clear_campaign_logs'])) {
     </div>";
 }
 
-// ---------- FETCH FILTERS ----------
+// FETCH FILTERS
 $filter_campaign = isset($_GET['campaign_id']) ? intval($_GET['campaign_id']) : 0;
 $filter_status = isset($_GET['status']) ? $_GET['status'] : 'all';
 
 // Fetch Campaigns for Dropdown
 $campaigns_list = mysqli_query($db, "SELECT id, campaign_name FROM email_campaigns ORDER BY id DESC");
 
-// ---------- FETCH LOGS WITH FILTERS ----------
+// FETCH LOGS WITH FILTERS
 $where_clauses = [];
 $params = [];
 $types = "";
