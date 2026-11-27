@@ -1,0 +1,50 @@
+
+-- install php mailer 
+-- 1. Email Templates
+CREATE TABLE apapu.email_templates (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    template_name VARCHAR(100) NOT NULL,
+    subject VARCHAR(255) NOT NULL,
+    body_html LONGTEXT NOT NULL,
+    variables JSON DEFAULT NULL,
+    flyer_image VARCHAR(255) DEFAULT NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+);
+
+
+-- 2. Email Campaigns
+CREATE TABLE apapu.email_campaigns (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    campaign_name VARCHAR(150) NOT NULL,
+    template_id INT NOT NULL,
+    audience_filter VARCHAR(20) DEFAULT 'all',
+    selected_user_ids TEXT DEFAULT NULL,
+    manual_emails TEXT DEFAULT NULL,
+    total_recipients INT DEFAULT 0,
+    sent_count INT DEFAULT 0,
+    failed_count INT DEFAULT 0,
+    status ENUM('draft','sending','completed','failed') DEFAULT 'draft',
+    created_by INT DEFAULT NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+
+    CONSTRAINT fk_campaign_template
+        FOREIGN KEY (template_id)
+        REFERENCES apapu.email_templates(id)
+);
+
+
+-- 3. Individual Email Logs
+CREATE TABLE apapu.email_logs (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    campaign_id INT NOT NULL,
+    user_id INT DEFAULT NULL,
+    recipient_email VARCHAR(255) NOT NULL,
+    status ENUM('pending','sent','failed','bounced') DEFAULT 'pending',
+    error_message TEXT DEFAULT NULL,
+    sent_at TIMESTAMP NULL,
+
+    CONSTRAINT fk_email_log_campaign
+        FOREIGN KEY (campaign_id)
+        REFERENCES apapu.email_campaigns(id)
+);
