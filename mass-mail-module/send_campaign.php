@@ -15,9 +15,9 @@ require_once __DIR__ . '/../vendor/autoload.php';
 $campaign_id = intval($_GET['id'] ?? $_POST['campaign_id'] ?? 0);
 $campaign = null;
 
-// 1. FETCH CAMPAIGN + TEMPLATE
+// 1. FETCH CAMPAIGN + TEMPLATE (✅ ADDED: t.flyer_image)
 if ($campaign_id > 0) {
-    $stmt = $db->prepare("SELECT c.*, t.subject, t.body_html, t.template_name 
+    $stmt = $db->prepare("SELECT c.*, t.subject, t.body_html, t.template_name, t.flyer_image 
                           FROM email_campaigns c 
                           LEFT JOIN email_templates t ON c.template_id = t.id 
                           WHERE c.id = ?");
@@ -121,6 +121,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['start_sending'])) {
     $subject_tpl = $campaign['subject'];
     $body_tpl    = $campaign['body_html'];
 
+    // ✅ PREPARE FLYER PATH (Before Loop)
+    $flyer_path = null;
+    $flyer_name = null;
+    if (!empty($campaign['flyer_image'])) {
+        $flyer_path = __DIR__ . "/../uploads/flyers/" . $campaign['flyer_image'];
+        if (file_exists($flyer_path)) {
+            $flyer_name = $campaign['flyer_image'];
+        }
+    }
+
     // Send Progress UI
     echo "<!DOCTYPE html><html><head><title>Sending Campaign</title>";
     echo "<link rel='stylesheet' href='../assets/css/style.css'>";
@@ -205,9 +215,31 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['start_sending'])) {
         $final_body    = strtr($body_tpl, $vars);
 
         $mail->clearAddresses();
+        $mail->clearAttachments(); // ✅ CRITICAL: Clear previous attachments to prevent duplicate files
+        
         $mail->addAddress($r['email']);
         $mail->Subject = $final_subject;
-        $mail->Body    = $final_body;
+
+        // ✅ SMART FLYER HANDLING
+        if ($flyer_path && file_exists($flyer_path)) {
+            $ext = strtolower(pathinfo($flyer_name, PATHINFO_EXTENSION));
+            
+            if ($ext === 'pdf') {
+                // PDF ko hamesha Attachment ke taur par bhejein
+                $mail->addAttachment($flyer_path, $flyer_name);
+            } else {
+                // Image ko email ke ANDAR (Inline) dikhayein
+                $final_body .= '<br><hr style="border: 0; border-top: 1px solid #eee; margin: 20px 0;">';
+                $final_body .= '<p style="text-align:center; margin: 0;">';
+                $final_body .= '<img src="cid:flyer_inline" alt="Campaign Flyer" style="max-width: 100%; height: auto; border-radius: 8px; box-shadow: 0 4px 6px rgba(0,0,0,0.1);">';
+                $final_body .= '</p>';
+                
+                // Inline image attach karein
+                $mail->addEmbeddedImage($flyer_path, 'flyer_inline', $flyer_name);
+            }
+        }
+
+        $mail->Body = $final_body;
 
         $status = 'failed';
         $err = '';
@@ -231,7 +263,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['start_sending'])) {
 
         ob_flush();
         flush();
-        usleep(500000);
+        usleep(500000); // 0.5 second delay to prevent server overload
     }
 
     $final_status = ($sent === 0 && $failed > 0) ? 'failed' : 'completed';
@@ -354,6 +386,25 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['start_sending'])) {
                                 <div class="preview-body">
                                     <?php echo $campaign['body_html']; ?>
                                 </div>
+                                
+                                <!-- ✅ FLYER PREVIEW SECTION -->
+                                <?php if (!empty($campaign['flyer_image'])): ?>
+                                    <div class="mt-3 pt-3 border-top">
+                                        <strong><i class="feather icon-paperclip"></i> Attached Flyer:</strong> 
+                                        <?php 
+                                            $f_ext = strtolower(pathinfo($campaign['flyer_image'], PATHINFO_EXTENSION));
+                                            if ($f_ext === 'pdf'): 
+                                        ?>
+                                            <span class="badge badge-secondary ml-2">📄 <?php echo htmlspecialchars($campaign['flyer_image']); ?> (Sent as Attachment)</span>
+                                        <?php else: ?>
+                                            <br>
+                                            <img src="../uploads/flyers/<?php echo htmlspecialchars($campaign['flyer_image']); ?>" alt="Flyer" style="max-width: 300px; margin-top: 10px; border: 1px solid #ddd; border-radius: 4px;">
+                                            <div><small class="text-muted mt-1 d-block">Will be displayed inline in the email.</small></div>
+                                        <?php endif; ?>
+                                    </div>
+                                <?php endif; ?>
+                                <!-- END FLYER PREVIEW -->
+                                
                             </div>
 
                             <!-- WARNING -->
