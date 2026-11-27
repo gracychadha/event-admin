@@ -130,6 +130,31 @@ if ($adminId) {
                         </ul>
                     </li>
                 <?php endif; ?>
+                <?php if (
+                    $isAdmin ||
+                    in_array('Manage Mail Template', $permissions) ||
+                    in_array('All', $permissions)
+                ): ?>
+                    <li class="nav-item pcoded-hasmenu">
+                        <a href="#!" class="nav-link">
+                            <span class="pcoded-micon"><i class="feather icon-file-text"></i></span>
+                            <span class="pcoded-mtext">Mail</span>
+                        </a>
+                        <ul class="pcoded-submenu">
+                            <?php if ($isAdmin || in_array('Abstract Submissions', $permissions) || in_array('All', $permissions)): ?>
+                                <li><a href="manage-mail-template.php">Manage Mail Template</a></li>
+                            <?php endif; ?>
+                            <?php if ($isAdmin || in_array('Abstract Submissions', $permissions) || in_array('All', $permissions)): ?>
+                                <li><a href="manage-campaign.php">Manage Campaign</a></li>
+                            <?php endif; ?>
+                            <?php if ($isAdmin || in_array('Abstract Submissions', $permissions) || in_array('All', $permissions)): ?>
+                                <li><a href="manage-email-logs.php">Email Logs</a></li>
+                            <?php endif; ?>
+
+                         
+                        </ul>
+                    </li>
+                <?php endif; ?>
 
                 <!-- <?php if (
                     $isAdmin ||
